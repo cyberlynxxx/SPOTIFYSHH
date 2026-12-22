@@ -22,7 +22,7 @@ workflows:
           make package FINALPACKAGE=1
       - name: Download Clean IPA & Inject Tweak
         script: |
-          curl -fL "حط_رابط_CATBOX_هنا" -o clean.ipa
+          curl -fL "https://files.catbox.moe/82sdwq.ipa" -o clean.ipa
           python3 -m venv cyan_env
           source cyan_env/bin/activate
           pip install --upgrade pip
