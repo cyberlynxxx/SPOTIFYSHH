@@ -29,7 +29,7 @@ workflows:
         script: |
           export THEOS="$CM_BUILD_DIR/theos"
           export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
-          THEOS_PACKAGE_SCHEME=rootless make package FINALPACKAGE=1
+          THEOS_PACKAGE_SCHEME=rootless SKIP_KARAOKE_SHADER=1 make package FINALPACKAGE=1
           DEB_FILE=$(find packages -name "*.deb" | head -n 1)
           [ -n "$DEB_FILE" ] || { echo "deb not produced" >&2; exit 1; }
           echo "Built DEB: $DEB_FILE"
