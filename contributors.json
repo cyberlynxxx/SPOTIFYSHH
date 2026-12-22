@@ -1,0 +1,18 @@
+[
+    {
+        "title": "Development",
+        "shuffled": false,
+        "contributors": [
+            {
+                "usernames": ["youness1_0"],
+                "displayName": "YOUNESS1_0",
+                "roles": ["Maintainer", "Developer"]
+            }
+        ]
+    },
+    {
+        "title": "Localization",
+        "shuffled": true,
+        "contributors": []
+    }
+]

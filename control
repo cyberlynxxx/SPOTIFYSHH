@@ -1,0 +1,9 @@
+Package: com.youness1_0.spotify
+Name: YOUNESS1_0
+Version: 7.5.1
+Architecture: iphoneos-arm
+Description: A tweak to get Spotify Premium for free, just like Spotilife
+Maintainer: YOUNESS1_0
+Author: YOUNESS1_0
+Section: Tweaks
+Depends: ${ORION}, firmware (>= 16.1)
