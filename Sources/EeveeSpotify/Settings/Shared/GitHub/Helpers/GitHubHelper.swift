@@ -19,7 +19,7 @@ struct GitHubHelper {
     
     func getLatestRelease() async throws -> GitHubRelease {
         // Update checking disabled for rebrand - return a dummy release that matches current version
-        return GitHubRelease(tagName: EeveeSpotify.version, name: EeveeSpotify.version)
+        return GitHubRelease(tagName: EeveeSpotify.version)
     }
     
     func getUser(_ username: String) async throws -> GitHubUser {
