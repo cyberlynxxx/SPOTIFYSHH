@@ -1,0 +1,24 @@
+workflows:
+  build-deb:
+    name: Build YOUNESS1_0 DEB
+    max_build_duration: 20
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Setup Theos & SDKs
+        script: |
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install ldid dpkg
+          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          curl -L https://github.com/theos/sdks/archive/master.zip -o sdks.zip
+          unzip -q sdks.zip
+          mkdir -p "$HOME/theos/sdks"
+          mv sdks-master/*.sdk "$HOME/theos/sdks/"
+          rm -rf sdks.zip sdks-master
+      - name: Build DEB Package
+        script: |
+          export THEOS="$HOME/theos"
+          git submodule update --init --recursive
+          make package FINALPACKAGE=1
+    artifacts:
+      - packages/*.deb
