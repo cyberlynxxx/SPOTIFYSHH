@@ -36,7 +36,15 @@ workflows:
           echo "Built DEB: $DEB_FILE"
       - name: Download Clean IPA & Inject Tweak
         script: |
-          curl -fL "https://files.catbox.moe/82sdwq.ipa" -o clean.ipa
+          set -e
+          IPA_URL="https://files.catbox.moe/82sdwq.ipa"
+          curl -fSL -4 --http1.1 --retry 3 --retry-delay 3 \
+            -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            -e "https://catbox.moe/" \
+            "$IPA_URL" -o clean.ipa || \
+          wget -4 --tries=3 --user-agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" "$IPA_URL" -O clean.ipa
+          ls -lh clean.ipa
+          unzip -l clean.ipa > /dev/null
           python3 -m venv cyan_env
           source cyan_env/bin/activate
           pip install --upgrade pip
