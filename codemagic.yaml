@@ -5,29 +5,42 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       xcode: latest
+      vars:
+        SWIFTPROTOBUF_VERSION: "1.29.0"
+        REPO_SLUG: "cyberlynxxx/SPOTIFYSHH"
     scripts:
-      - name: Setup Theos & SDKs
+      - name: Setup Submodules, Theos & Tools
         script: |
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install ldid dpkg
-          git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
+          git submodule update --init --recursive
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install make dpkg ldid wget
+          git clone --recursive https://github.com/theos/theos.git "$CM_BUILD_DIR/theos"
           curl -fL https://github.com/theos/sdks/archive/master.zip -o sdks.zip
           unzip -q sdks.zip
-          mkdir -p "$HOME/theos/sdks"
-          mv sdks-master/*.sdk "$HOME/theos/sdks/"
+          mkdir -p "$CM_BUILD_DIR/theos/sdks"
+          mv sdks-master/*.sdk "$CM_BUILD_DIR/theos/sdks/"
           rm -rf sdks.zip sdks-master
-      - name: Build YOUNESS1_0 DEB
+      - name: Build EeveeSwiftProtobuf.framework
         script: |
-          export THEOS="$HOME/theos"
-          git submodule update --init --recursive
-          make package FINALPACKAGE=1
+          export THEOS="$CM_BUILD_DIR/theos"
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          chmod +x Tools/SwiftProtobufBuild/build-eeveeswiftprotobuf.sh
+          Tools/SwiftProtobufBuild/build-eeveeswiftprotobuf.sh
+      - name: Build YOUNESS1_0 DEB (rootless)
+        script: |
+          export THEOS="$CM_BUILD_DIR/theos"
+          export PATH="$(brew --prefix make)/libexec/gnubin:$PATH"
+          THEOS_PACKAGE_SCHEME=rootless make package FINALPACKAGE=1
+          DEB_FILE=$(find packages -name "*.deb" | head -n 1)
+          [ -n "$DEB_FILE" ] || { echo "deb not produced" >&2; exit 1; }
+          echo "Built DEB: $DEB_FILE"
       - name: Download Clean IPA & Inject Tweak
         script: |
           curl -fL "https://files.catbox.moe/82sdwq.ipa" -o clean.ipa
           python3 -m venv cyan_env
           source cyan_env/bin/activate
           pip install --upgrade pip
-          pip install https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
-          DEB_FILE=$(ls -t packages/*.deb | head -n 1)
+          pip install git+https://github.com/asdfzxcvbn/pyzule-rw.git
+          DEB_FILE=$(find packages -name "*.deb" | head -n 1)
           cyan -i clean.ipa -o Spotify_YOUNESS1_0.ipa -f "$DEB_FILE" -w -u
     artifacts:
       - Spotify_YOUNESS1_0.ipa
