@@ -1,7 +1,7 @@
 workflows:
-  build-deb:
-    name: Build YOUNESS1_0 DEB
-    max_build_duration: 20
+  build-ipa:
+    name: Build YOUNESS1_0 IPA
+    max_build_duration: 25
     instance_type: mac_mini_m2
     environment:
       xcode: latest
@@ -10,15 +10,25 @@ workflows:
         script: |
           HOMEBREW_NO_AUTO_UPDATE=1 brew install ldid dpkg
           git clone --recursive https://github.com/theos/theos.git "$HOME/theos"
-          curl -L https://github.com/theos/sdks/archive/master.zip -o sdks.zip
+          curl -fL https://github.com/theos/sdks/archive/master.zip -o sdks.zip
           unzip -q sdks.zip
           mkdir -p "$HOME/theos/sdks"
           mv sdks-master/*.sdk "$HOME/theos/sdks/"
           rm -rf sdks.zip sdks-master
-      - name: Build DEB Package
+      - name: Build YOUNESS1_0 DEB
         script: |
           export THEOS="$HOME/theos"
           git submodule update --init --recursive
           make package FINALPACKAGE=1
+      - name: Download Clean IPA & Inject Tweak
+        script: |
+          curl -fL "حط_رابط_CATBOX_هنا" -o clean.ipa
+          python3 -m venv cyan_env
+          source cyan_env/bin/activate
+          pip install --upgrade pip
+          pip install https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
+          DEB_FILE=$(ls -t packages/*.deb | head -n 1)
+          cyan -i clean.ipa -o Spotify_YOUNESS1_0.ipa -f "$DEB_FILE" -w -u
     artifacts:
+      - Spotify_YOUNESS1_0.ipa
       - packages/*.deb
