@@ -8,7 +8,14 @@ workflows:
       vars:
         SWIFTPROTOBUF_VERSION: "1.29.0"
         REPO_SLUG: "cyberlynxxx/SPOTIFYSHH"
+        IPA_URL: "https://github.com/cyberlynxxx/SPOTIFYSHH/releases/download/CLEAN-IPA/com.spotify.client_v9.2.10_und3fined.ipa"
     scripts:
+      - name: Download & Verify Clean IPA
+        script: |
+          set -e
+          curl -fSL "$IPA_URL" -o "$CM_BUILD_DIR/clean.ipa"
+          ls -lh "$CM_BUILD_DIR/clean.ipa"
+          unzip -t "$CM_BUILD_DIR/clean.ipa" > /dev/null
       - name: Setup Submodules, Theos & Tools
         script: |
           git submodule update --init --recursive
@@ -34,23 +41,15 @@ workflows:
           DEB_FILE=$(find packages -name "*.deb" | head -n 1)
           [ -n "$DEB_FILE" ] || { echo "deb not produced" >&2; exit 1; }
           echo "Built DEB: $DEB_FILE"
-      - name: Download Clean IPA & Inject Tweak
+      - name: Inject Tweak with Cyan
         script: |
           set -e
-          IPA_URL="https://files.catbox.moe/82sdwq.ipa"
-          curl -fSL -4 --http1.1 --retry 3 --retry-delay 3 \
-            -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
-            -e "https://catbox.moe/" \
-            "$IPA_URL" -o clean.ipa || \
-          wget -4 --tries=3 --user-agent="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" "$IPA_URL" -O clean.ipa
-          ls -lh clean.ipa
-          unzip -l clean.ipa > /dev/null
           python3 -m venv cyan_env
           source cyan_env/bin/activate
           pip install --upgrade pip
           pip install git+https://github.com/asdfzxcvbn/pyzule-rw.git
           DEB_FILE=$(find packages -name "*.deb" | head -n 1)
-          cyan -i clean.ipa -o Spotify_YOUNESS1_0.ipa -f "$DEB_FILE" -w -u
+          cyan -i "$CM_BUILD_DIR/clean.ipa" -o Spotify_YOUNESS1_0.ipa -f "$DEB_FILE" -w -u
     artifacts:
       - Spotify_YOUNESS1_0.ipa
       - packages/*.deb
