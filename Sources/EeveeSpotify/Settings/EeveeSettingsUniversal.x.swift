@@ -40,7 +40,7 @@ class UniversalProfileSettingsSectionHook: ClassHook<NSObject> {
         if row == originalRows {
             let settingsTableCell = Dynamic.SPTSettingsTableViewCell
                 .alloc(interface: SPTSettingsTableViewCell.self)
-                .initWithStyle(3, reuseIdentifier: "EeveeSpotify")
+                .initWithStyle(3, reuseIdentifier: "cyberlynss")
             
             let tableViewCell = Dynamic.convert(settingsTableCell, to: UITableViewCell.self)
             
@@ -50,7 +50,7 @@ class UniversalProfileSettingsSectionHook: ClassHook<NSObject> {
             )
             .disclosureAccessoryView()
             
-            tableViewCell.textLabel?.text = "EeveeSpotify"
+            tableViewCell.textLabel?.text = "cyberlynss"
             
             return tableViewCell
         }
@@ -72,7 +72,7 @@ class UniversalProfileSettingsSectionHook: ClassHook<NSObject> {
         let eeveeSettingsController = EeveeSettingsViewController(
             rootController.view.bounds,
             settingsView: AnyView(EeveeSettingsView(navigationController: navigationController)),
-            navigationTitle: "EeveeSpotify"
+            navigationTitle: "cyberlynss"
         )
         
         let button = UIButton()
@@ -102,33 +102,33 @@ class UniversalProfileSettingsSectionHook: ClassHook<NSObject> {
 // MARK: - Global Helper to avoid Orion Hooking Issues with setupEeveeButton
 // This logic is moved outside the ClassHook so Orion doesn't try to find it as an Obj-C method on the target class.
 func injectEeveeButton(into target: UIViewController) {
-    eeveeLog("[EeveeSpotify] injectEeveeButton called for \(String(describing: type(of: target)))")
+    eeveeLog("[cyberlynss] injectEeveeButton called for \(String(describing: type(of: target)))")
     
     // Check if the button already exists in rightBarButtonItems
     if let rightItems = target.navigationItem.rightBarButtonItems {
         if rightItems.contains(where: { $0.tag == 1337 }) {
-             eeveeLog("[EeveeSpotify] Button already exists (tag 1337)")
+             eeveeLog("[cyberlynss] Button already exists (tag 1337)")
              return 
         }
     }
 
-    eeveeLog("[EeveeSpotify] Creating and injecting button...")
+    eeveeLog("[cyberlynss] Creating and injecting button...")
     
     // Use system image to guarantee visibility and avoid crashes
     let image = UIImage(systemName: "gearshape.fill") ?? UIImage()
     
     let action = UIAction { [weak target] _ in
         guard let target = target, let navigationController = target.navigationController else { 
-            eeveeLog("[EeveeSpotify] Navigation controller not found")
+            eeveeLog("[cyberlynss] Navigation controller not found")
             return 
         }
         
-        eeveeLog("[EeveeSpotify] Opening EeveeSettings...")
+        eeveeLog("[cyberlynss] Opening EeveeSettings...")
         
         let eeveeSettingsController = EeveeSettingsViewController(
             target.view.bounds,
             settingsView: AnyView(EeveeSettingsView(navigationController: navigationController)),
-            navigationTitle: "EeveeSpotify"
+            navigationTitle: "cyberlynss"
         )
         
         // Add GitHub button to the Eevee settings page itself
@@ -166,7 +166,7 @@ func injectEeveeButton(into target: UIViewController) {
     items.insert(item, at: 0) // Prepend instead of append to ensure visibility
     target.navigationItem.rightBarButtonItems = items
     
-    eeveeLog("[EeveeSpotify] Button injected. Items count: \(items.count)")
+    eeveeLog("[cyberlynss] Button injected. Items count: \(items.count)")
 }
 
 // MARK: - Fallback: Hook SettingsViewController directly (New UI)
@@ -223,7 +223,7 @@ class SettingsListViewControllerHook: ClassHook<UIViewController> {
 
 private let eeveeInlineRowTag = 1338
 private let eeveeInlineRowHeight: CGFloat = 68
-private let eeveeInlineRowTitle = "EeveeSpotify"
+private let eeveeInlineRowTitle = "cyberlynss"
 
 func injectEeveeInlineRow(into vc: UIViewController) {
     // Each Spotify page sits in a MusicAppPageHostingViewController wrapper; the list VC is its child.
@@ -234,7 +234,7 @@ func injectEeveeInlineRow(into vc: UIViewController) {
     let rootSettingsHost = stack.first { subtreeContains($0, ofClass: listClass) }
     guard let enclosing = enclosing, enclosing === rootSettingsHost else { return }
     guard let cv = findFirstCollectionView(in: vc.view) else {
-        eeveeLog("[EeveeSpotify] inlineRow: no UICollectionView in view tree")
+        eeveeLog("[cyberlynss] inlineRow: no UICollectionView in view tree")
         return
     }
     if cv.viewWithTag(eeveeInlineRowTag) != nil { return }
@@ -298,7 +298,7 @@ func injectEeveeInlineRow(into vc: UIViewController) {
     cv.verticalScrollIndicatorInsets = indicator
     cv.setContentOffset(CGPoint(x: 0, y: -inset.top), animated: false)
 
-    eeveeLog("[EeveeSpotify] Injected inline EeveeSpotify row into Settings list")
+    eeveeLog("[cyberlynss] Injected inline cyberlynss row into Settings list")
 }
 
 private func enclosingStackVC(of vc: UIViewController, in stack: [UIViewController]) -> UIViewController? {
@@ -331,7 +331,7 @@ private func pushEeveeSettings(from vc: UIViewController) {
     let host = EeveeSettingsViewController(
         vc.view.bounds,
         settingsView: AnyView(EeveeSettingsView(navigationController: nav)),
-        navigationTitle: "EeveeSpotify"
+        navigationTitle: "cyberlynss"
     )
 
     let subButton = UIButton(type: .system)
@@ -452,14 +452,14 @@ class SettingsNavigationStackHook: ClassHook<UINavigationController> {
                 "Configuración", "Preferencias",
             ]
             if let title = targetVC.title, settingsTitles.contains(title) {
-                eeveeLog("[EeveeSpotify] Detected Settings via Title: \(className)")
+                eeveeLog("[cyberlynss] Detected Settings via Title: \(className)")
                 injectEeveeButton(into: targetVC)
                 return
             }
             
             // Check class name
-            if className.contains("Settings") && !className.contains("Eevee") {
-                eeveeLog("[EeveeSpotify] Detected Settings via Class Name: \(className)")
+            if className.contains("Settings") && !className.contains("dyabchqba7") {
+                eeveeLog("[cyberlynss] Detected Settings via Class Name: \(className)")
                 injectEeveeButton(into: targetVC)
                 return
             }
